@@ -1,0 +1,3498 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /**
+5          \file macros_jsvg_create.sas
+6          \brief Contains macros for creating svg files from the scratch.
+7          \details Contains macros for creating svg files from the scratch.
+8          \author Jörg Sahlmann
+9          \date 2022-08-22
+10         */
+11         /** \cond */
+12         options mprint;
+13
+14         /**
+15         */
+16         %macro svg_init(ds, wpx = 1000, hpx = 1000);
+17         	data &ds.;
+18         		length line $1024;
+19         	run;
+20
+21         	data &ds._temp;
+22         		length line $1024;
+23         		line=catt('<svg xmlns="http://www.w3.org/2000/svg" width="', &wpx., 'px" height="', &hpx.,'px">');
+24         		output;
+25         	run;
+26
+27         	data &ds.;
+28         		set &ds._temp;
+29         	run;
+30
+31         %mend svg_init;
+32
+33         /**
+34         */
+35         %macro svg_close(ds);
+36         	data &ds._temp;
+37         		length line $1024;
+38         		line="</svg>";
+39         		output;
+40         	run;
+41
+42         	data &ds.;
+43         		set &ds. &ds._temp;
+44         	run;
+45
+46         %mend svg_close;
+47
+48         /**
+49         */
+50         %macro svg_ellipse(ds, cx, cy, rx, ry, stroke="black", fill="white");
+51         	data &ds._temp;
+52         		length line $1024;
+53         		line='<ellipse';
+54         		line=catt(line, ' cx="', &cx., '"');
+55         		line=catt(line, ' cy="', &cy., '"');
+56         		line=catt(line, ' rx="', &rx., '"');
+57         		line=catt(line, ' ry="', &ry., '"');
+58         		line=catt(line, ' stroke="', &stroke., '"');
+59         		line=catt(line, ' fill="', &fill., '"');
+60         		line=catt(line, ' />');
+61         	run;
+62
+63         	data &ds.;
+64         		set &ds. &ds._temp;
+65         	run;
+66
+67         %mend svg_ellipse;
+68
+69         /**
+70         */
+71         %macro svg_line(ds, x1, y1, x2, y2, stroke="black", strokewidth=2);
+72         	data &ds._temp;
+73         		length line $1024;
+74         		line='<line';
+75         		line=catt(line, ' x1="', &x1., '"');
+76         		line=catt(line, ' x2="', &x2., '"');
+77         		line=catt(line, ' y1="', &y1., '"');
+78         		line=catt(line, ' y2="', &y2., '"');
+79         		line=catt(line, ' stroke="', &stroke., '"');
+80         		line=catt(line, ' stroke-width="', &strokewidth., '"');
+81         		line=catt(line, ' />');
+82         	run;
+83
+84         	data &ds.;
+85         		set &ds. &ds._temp;
+86         	run;
+87
+88         %mend svg_line;
+89
+90         /**
+91         */
+92         %macro svg_rect(ds, x, y, width, height, stroke="black", fill = "white");
+93         	data &ds._temp;
+94         		length line $1024;
+95         		line='<rect';
+96         		line=catt(line, ' x="', &x., '"');
+97         		line=catt(line, ' y="', &y., '"');
+98         		line=catt(line, ' width="', &width., '"');
+99         		line=catt(line, ' height="', &height., '"');
+100        		line=catt(line, ' stroke="', &stroke., '"');
+101        		line=catt(line, ' fill="', &fill., '"');
+102        		line=catt(line, ' />');
+103        	run;
+104
+105        	data &ds.;
+106        		set &ds. &ds._temp;
+107        	run;
+108
+109        %mend svg_line;
+110
+111        /**
+112        */
+113        %macro svg_copy(ds, dsadd);
+114        	data &ds._temp (keep = line);
+115        		length line $1024;
+116        		set &dsadd.;
+117        	run;
+118
+119        	data &ds.;
+120        		set &ds. &ds._temp;
+121        	run;
+122
+123        %mend svg_line;
+124
+125        /**
+126        */
+127        %macro svg_write(ds, svgfile);
+128        	filename svg_file "&svgfile.";
+129
+130        	data _null_;
+131        		set &ds.;
+132        		file svg_file;
+133        		put line;
+134        	run;
+135
+136        	filename svg_file clear;
+137        %mend svg_write;
+138
+139        %let ds1=new_svg;
+140        %let svgfile=./file.svg;
+141        %svg_init(&ds1.);
+WARNING: Extraneous text on %MEND statement ignored for macro definition SVG_RECT.
+WARNING: Extraneous text on %MEND statement ignored for macro definition SVG_COPY.
+MPRINT(SVG_INIT):   data new_svg;
+MPRINT(SVG_INIT):   length line $1024;
+MPRINT(SVG_INIT):   run;
+MPRINT(SVG_INIT):   data new_svg_temp;
+MPRINT(SVG_INIT):   length line $1024;
+MPRINT(SVG_INIT):   line=catt('<svg xmlns="http://www.w3.org/2000/svg" width="', 1000, 'px" height="', 1000,'px">');
+MPRINT(SVG_INIT):   output;
+MPRINT(SVG_INIT):   run;
+MPRINT(SVG_INIT):   data new_svg;
+MPRINT(SVG_INIT):   set new_svg_temp;
+MPRINT(SVG_INIT):   run;
+NOTE: DATA WORK.NEW_SVG
+
+NOTE: Variable line is uninitialized.
+
+NOTE: The data set WORK.NEW_SVG has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+142        %svg_rect(&ds1., 50, 50, 100, 100);
+MPRINT(SVG_RECT):   data new_svg_temp;
+MPRINT(SVG_RECT):   length line $1024;
+MPRINT(SVG_RECT):   line='<rect';
+MPRINT(SVG_RECT):   line=catt(line, ' x="', 50, '"');
+MPRINT(SVG_RECT):   line=catt(line, ' y="', 50, '"');
+MPRINT(SVG_RECT):   line=catt(line, ' width="', 100, '"');
+MPRINT(SVG_RECT):   line=catt(line, ' height="', 100, '"');
+MPRINT(SVG_RECT):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_RECT):   line=catt(line, ' fill="', "white", '"');
+MPRINT(SVG_RECT):   line=catt(line, ' />');
+MPRINT(SVG_RECT):   run;
+MPRINT(SVG_RECT):   data new_svg;
+MPRINT(SVG_RECT):   set new_svg new_svg_temp;
+MPRINT(SVG_RECT):   run;
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 2 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+143        %svg_line(&ds1., 50, 50, 150, 150);
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 50, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 150, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 50, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 150, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 2 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 3 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+144        %svg_ellipse(&ds1, 100, 100, 25, 25);
+MPRINT(SVG_ELLIPSE):   data new_svg_temp;
+MPRINT(SVG_ELLIPSE):   length line $1024;
+MPRINT(SVG_ELLIPSE):   line='<ellipse';
+MPRINT(SVG_ELLIPSE):   line=catt(line, ' cx="', 100, '"');
+MPRINT(SVG_ELLIPSE):   line=catt(line, ' cy="', 100, '"');
+MPRINT(SVG_ELLIPSE):   line=catt(line, ' rx="', 25, '"');
+MPRINT(SVG_ELLIPSE):   line=catt(line, ' ry="', 25, '"');
+MPRINT(SVG_ELLIPSE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_ELLIPSE):   line=catt(line, ' fill="', "white", '"');
+MPRINT(SVG_ELLIPSE):   line=catt(line, ' />');
+MPRINT(SVG_ELLIPSE):   run;
+MPRINT(SVG_ELLIPSE):   data new_svg;
+MPRINT(SVG_ELLIPSE):   set new_svg new_svg_temp;
+MPRINT(SVG_ELLIPSE):   run;
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 3 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 4 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+145        %svg_close(&ds1.);
+MPRINT(SVG_CLOSE):   data new_svg_temp;
+MPRINT(SVG_CLOSE):   length line $1024;
+MPRINT(SVG_CLOSE):   line="</svg>";
+MPRINT(SVG_CLOSE):   output;
+MPRINT(SVG_CLOSE):   run;
+MPRINT(SVG_CLOSE):   data new_svg;
+MPRINT(SVG_CLOSE):   set new_svg new_svg_temp;
+MPRINT(SVG_CLOSE):   run;
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 4 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 5 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+146        %svg_write(&ds1., &svgfile.);
+MPRINT(SVG_WRITE):   filename svg_file "./file.svg";
+MPRINT(SVG_WRITE):   data _null_;
+MPRINT(SVG_WRITE):   set new_svg;
+MPRINT(SVG_WRITE):   file svg_file;
+MPRINT(SVG_WRITE):   put line;
+MPRINT(SVG_WRITE):   run;
+MPRINT(SVG_WRITE):   filename svg_file clear;
+NOTE: Fileref SVG_FILE assigned to ./file.svg.
+NOTE: DATA _null_
+
+NOTE: Writing to fileref svg_file (/tmp/work/r_366a13c5a77d47a0b7d2d0a27ad9df1b/file.svg)
+
+NOTE: There were 5 observations read from the data set WORK.NEW_SVG.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: Fileref SVG_FILE cleared.
+147
+148        /** \endcond */
+149        /**
+150        \file spirae.sas
+151        \brief Draws spirale
+152        \details Draws spirale
+153        \author Jörg Sahlmann
+154        \date 2022-08-22
+155        */
+156        /** \cond */
+157        options mprint;
+158
+159        /**
+160        */
+161        %macro spirale(ds, svgfile);
+162        	data spirale (keep=batchline);
+163        		retain offset x2 y2;
+164        		offset=100;
+165        		x2=offset;
+166        		y2=offset;
+167
+168        		/* Number of segments */
+169        		k=256;
+170
+171        		/* Number of segments for complete circle */
+172        		dpt=32;
+173
+174        		/* Constant */
+175        		pi=3.1415926;
+176
+177        		/* Calculation */
+178        		do i=1 to k;
+179        			phi=2 * pi / dpt * i;
+180        			r=0.1 + 4 * i / dpt;
+181        			x1=x2;
+182        			y1=y2;
+183        			x2=offset+cos(phi) * r;
+184        			y2=offset+sin(phi) * r;
+185        			batchline=catt('%svg_line(&ds.,', x1, ',', y1, ',', x2, ',', y2, ');');
+186        			output;
+187        		end;
+188        	run;
+189
+190        	%svg_init(&ds., wpx=500, hpx=500);
+191        	filename bat_file "./batch.sas";
+192
+193        	data batchlines;
+194        		set spirale;
+195        		file bat_file;
+196        		put batchline;
+197        	run;
+198
+199        	%include bat_file;
+200        	%svg_close(&ds.);
+201        	%svg_write(&ds., &svgfile.);
+202        %mend spirale;
+203
+204        %let ds1=new_svg;
+205        %let svgfile=./spirale.svg;
+206        %spirale(&ds1., &svgfile.);
+MPRINT(SVG_INIT):   data new_svg;
+MPRINT(SVG_INIT):   length line $1024;
+MPRINT(SVG_INIT):   run;
+MPRINT(SVG_INIT):   data new_svg_temp;
+MPRINT(SVG_INIT):   length line $1024;
+MPRINT(SVG_INIT):   line=catt('<svg xmlns="http://www.w3.org/2000/svg" width="', 500, 'px" height="', 500,'px">');
+MPRINT(SVG_INIT):   output;
+MPRINT(SVG_INIT):   run;
+MPRINT(SVG_INIT):   data new_svg;
+MPRINT(SVG_INIT):   set new_svg_temp;
+MPRINT(SVG_INIT):   run;
+MPRINT(SVG_CLOSE):   data new_svg_temp;
+MPRINT(SVG_CLOSE):   length line $1024;
+MPRINT(SVG_CLOSE):   line="</svg>";
+MPRINT(SVG_CLOSE):   output;
+MPRINT(SVG_CLOSE):   run;
+MPRINT(SVG_CLOSE):   data new_svg;
+MPRINT(SVG_CLOSE):   set new_svg new_svg_temp;
+MPRINT(SVG_CLOSE):   run;
+MPRINT(SVG_WRITE):   filename svg_file "./spirale.svg";
+MPRINT(SVG_WRITE):   data _null_;
+MPRINT(SVG_WRITE):   set new_svg;
+MPRINT(SVG_WRITE):   file svg_file;
+MPRINT(SVG_WRITE):   put line;
+MPRINT(SVG_WRITE):   run;
+MPRINT(SVG_WRITE):   filename svg_file clear;
+MPRINT(SPIRALE):   data spirale (keep=batchline);
+MPRINT(SPIRALE):   retain offset x2 y2;
+MPRINT(SPIRALE):   offset=100;
+MPRINT(SPIRALE):   x2=offset;
+MPRINT(SPIRALE):   y2=offset;
+MPRINT(SPIRALE):   k=256;
+MPRINT(SPIRALE):   dpt=32;
+MPRINT(SPIRALE):   pi=3.1415926;
+MPRINT(SPIRALE):   do i=1 to k;
+MPRINT(SPIRALE):   phi=2 * pi / dpt * i;
+MPRINT(SPIRALE):   r=0.1 + 4 * i / dpt;
+MPRINT(SPIRALE):   x1=x2;
+MPRINT(SPIRALE):   y1=y2;
+MPRINT(SPIRALE):   x2=offset+cos(phi) * r;
+MPRINT(SPIRALE):   y2=offset+sin(phi) * r;
+MPRINT(SPIRALE):   batchline=catt('%svg_line(&ds.,', x1, ',', y1, ',', x2, ',', y2, ');');
+MPRINT(SPIRALE):   end;
+MPRINT(SPIRALE):   ;
+MPRINT(SPIRALE):   filename bat_file "./batch.sas";
+MPRINT(SPIRALE):   data batchlines;
+MPRINT(SPIRALE):   set spirale;
+MPRINT(SPIRALE):   file bat_file;
+MPRINT(SPIRALE):   put batchline;
+MPRINT(SPIRALE):   %include bat_file;
+MPRINT(SPIRALE):   output;
+MPRINT(SPIRALE):   run;
+MPRINT(SPIRALE):   ;
+MPRINT(SPIRALE):   run;
+MPRINT(SPIRALE):   ;
+NOTE: DATA WORK.SPIRALE
+
+
+NOTE: The data set WORK.SPIRALE has 256 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+NOTE: Variable line is uninitialized.
+
+NOTE: The data set WORK.NEW_SVG has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: Fileref BAT_FILE assigned to ./batch.sas.
+NOTE: DATA WORK.BATCHLINES
+
+NOTE: Writing to fileref bat_file (/tmp/work/r_366a13c5a77d47a0b7d2d0a27ad9df1b/batch.sas)
+
+NOTE: There were 100 observations read from the data set WORK.SPIRALE.
+NOTE: The data set WORK.BATCHLINES has 100 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 100, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 100.22067669, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 100, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 100.04389532, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 100.22067669, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 100.32335784, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 100.04389532, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 100.1339392, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 100.32335784, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 100.39494807, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 100.1339392, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 100.26389586, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 100.39494807, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 100.42426407, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 100.26389586, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 100.42426406, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 100.42426407, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 100.40278843, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 100.42426406, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 100.60281546, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 100.40278843, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 100.32528093, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 100.60281546, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 100.7852976, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 100.32528093, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 100.19021309, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 100.7852976, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 100.95626564, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 100.19021309, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 100.00000003, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 100.95626564, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 101.1, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 100.00000003, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 99.761014392, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 101.1, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 101.20146198, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 99.761014392, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 99.483377408, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 101.20146198, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 101.24723739, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 99.483377408, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 99.180533951, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 101.24723739, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 101.22641771, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 99.180533951, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 98.868629196, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 101.22641771, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 101.1313709, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 98.868629196, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 98.565714961, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 101.1313709, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 100.95835871, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 98.565714961, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 98.290822898, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 100.95835871, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 100.70796443, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 98.290822898, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 98.062949091, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 100.70796443, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 100.38530348, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 98.062949091, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 97.9, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 100.38530348, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 100.00000011, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 97.9, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 97.817752726, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 100.00000011, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 99.565924158, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 97.817752726, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 97.828883044, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 99.565924158, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 99.100694065, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 97.828883044, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 97.942112622, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 99.100694065, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 98.624963804, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 97.942112622, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 98.161522246, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 98.624963804, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 98.161522492, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 98.161522246, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 98.486070956, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 98.161522492, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 97.734245413, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 98.486070956, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 98.909352024, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 97.734245413, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 97.366943413, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 98.909352024, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 99.419606067, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 97.366943413, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 97.082163836, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 99.419606067, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 99.999999751, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 97.082163836, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 96.9, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 99.999999751, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 100.62916602, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 96.9, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 96.836967418, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 100.62916602, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 101.28198923, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 96.836967418, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 96.905003454, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 101.28198923, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 101.9306063, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 96.905003454, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 97.110642923, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 101.9306063, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 102.54558417, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 97.110642923, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 97.454415349, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 102.54558417, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 103.0972241, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 97.454415349, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 97.930500581, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 103.0972241, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 103.55693605, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 97.930500581, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 98.526668428, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 103.55693605, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 103.89862141, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 98.526668428, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 99.224515565, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 103.89862141, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 104.1, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 99.224515565, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 99.999999561, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 104.1, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 104.1438179, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 99.999999561, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 100.82425615, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 104.1438179, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 104.01887616, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 100.82425615, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 101.66467247, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 104.01887616, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 103.72082681, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 101.66467247, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 102.48617636, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 103.72082681, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 103.25269159, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 102.48617636, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 103.2526908, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 103.25269159, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 102.62506984, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 103.2526908, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 103.92869359, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 102.62506984, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 101.85601522, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 103.92869359, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 104.4808155, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 101.85601522, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 100.97057499, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 104.4808155, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 104.87940664, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 100.97057499, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 100.00000068, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 104.87940664, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 105.1, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 100.00000068, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 98.980653771, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 105.1, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 105.12460323, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 98.980653771, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 97.952644332, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 105.12460323, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 104.94275579, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 97.952644332, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 96.95825363, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 104.94275579, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 104.55229657, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 96.95825363, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 96.040202609, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 104.55229657, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 103.95979856, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 96.040202609, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 95.239836949, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 103.95979856, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 103.1806403, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 95.239836949, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 94.59530508, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 103.1806403, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 102.23869891, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 94.59530508, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 94.139808133, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 102.23869891, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 101.1656656, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 94.139808133, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 93.9, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 101.1656656, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 100.00000098, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 93.9, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 93.89461143, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 100.00000098, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 98.785563747, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 93.89461143, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 94.133364562, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 98.785563747, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 97.569961187, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 94.133364562, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 94.616233646, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 97.569961187, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 96.402683661, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 94.616233646, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 95.333094431, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 96.402683661, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 95.333096057, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 95.333094431, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 96.26378919, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 95.333096057, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 94.408367521, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 96.26378919, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 97.378617344, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 94.408367521, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 93.671425676, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 97.378617344, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 98.639243744, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 93.671425676, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 93.15902292, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 98.639243744, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 99.999998668, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 93.15902292, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 92.9, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 99.999998668, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 101.40952622, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 92.9, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 92.91382608, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 101.40952622, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 102.81272191, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 92.91382608, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 93.20948489, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 102.81272191, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 104.15288626, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 93.20948489, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 93.784763827, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 104.15288626, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 105.37401046, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 93.784763827, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 94.625987383, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 105.37401046, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 106.42310188, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 94.625987383, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 95.708218638, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 106.42310188, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 107.25245371, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 95.708218638, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 96.99593355, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 107.25245371, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 107.82176228, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 96.99593355, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 98.444153031, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 107.82176228, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 108.1, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 98.444153031, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 99.999998264, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 108.1, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 108.06695928, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 99.999998264, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 101.60461614, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 108.06695928, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 107.7143948, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 101.60461614, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 103.19540495, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 107.7143948, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 107.04670602, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 103.19540495, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 104.70845614, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 107.04670602, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 106.0811197, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 104.70845614, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 106.08111693, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 106.0811197, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 104.84735196, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 106.08111693, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 107.25457125, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 104.84735196, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 103.38675029, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 107.25457125, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 108.17633307, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 103.38675029, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 101.75093773, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 108.17633307, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 108.80254748, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 101.75093773, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 100.00000219, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 108.80254748, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 109.1, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 100.00000219, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 98.200293992, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 109.1, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 109.04774465, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 98.200293992, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 96.421912048, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 109.04774465, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 108.63827452, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 96.421912048, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 94.735974021, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 108.63827452, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 107.8781759, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 94.735974021, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 93.211776629, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 107.8781759, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 106.78822683, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 93.211776629, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 91.913959414, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 106.78822683, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 105.4029226, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 91.913959414, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 90.89978759, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 105.4029226, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 103.76943419, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 90.89978759, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 90.216667343, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 103.76943419, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 101.94602855, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 90.216667343, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 89.9, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 101.94602855, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 100.00000271, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 89.9, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 89.971469967, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 100.00000271, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 98.005204178, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 89.971469967, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 90.437845751, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 98.005204178, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 96.039229101, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 90.437845751, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 91.290354193, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 96.039229101, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 94.18040423, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 91.290354193, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 92.504666011, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 94.18040423, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 92.504670228, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 92.504666011, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 94.041506712, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 92.504670228, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 91.082490104, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 94.041506712, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 95.847881871, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 91.082490104, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 89.975908268, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 95.847881871, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 97.858880579, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 89.975908268, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 89.235882171, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 97.858880579, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 99.999996728, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 89.235882171, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 88.9, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 99.999996728, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 102.18988558, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 88.9, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 88.990684575, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 102.18988558, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 104.3434538, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 88.990684575, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 89.513965997, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 104.3434538, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 106.37516552, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 89.513965997, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 90.458884256, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 106.37516552, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 108.20243613, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 90.458884256, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 91.797558811, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 108.20243613, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 109.74897918, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 91.797558811, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 93.485935981, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 109.74897918, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 110.94797103, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 93.485935981, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 95.46519788, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 110.94797103, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 111.74490299, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 95.46519788, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 97.663789657, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 111.74490299, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 112.1, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 97.663789657, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 99.999996109, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 112.1, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 111.99010083, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 99.999996109, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 102.38497529, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 111.99010083, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 111.40991378, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 102.38497529, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 104.72613664, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 111.40991378, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 110.37258571, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 104.72613664, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 106.93073522, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 110.37258571, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 108.90954843, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 106.93073522, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 108.90954246, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 2 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 2 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 3 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 3 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 4 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 4 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 5 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 5 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 6 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 6 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 7 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 7 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 8 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 8 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 9 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 9 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 10 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 10 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 11 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 11 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 12 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 12 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 13 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 13 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 14 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 14 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 15 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 15 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 16 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 16 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 17 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 17 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 18 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 18 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 19 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 19 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 20 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 20 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 21 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 21 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 22 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 22 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 23 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 23 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 24 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 24 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 25 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 25 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 26 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 26 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 27 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 27 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 28 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 28 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 29 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 29 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 30 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 30 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 31 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 31 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 32 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 32 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 33 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 33 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 34 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 34 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 35 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 35 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 36 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 36 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 37 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 37 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 38 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 38 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 39 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 39 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 40 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 40 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 41 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 41 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 42 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 42 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 43 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 43 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 44 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 44 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 45 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 45 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 46 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 46 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 47 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 47 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 48 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 48 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 49 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 49 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 50 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 50 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 51 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 51 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 52 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 52 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 53 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 53 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 54 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 54 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 55 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 55 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 56 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 56 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 57 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 57 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 58 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 58 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 59 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 59 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 60 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 60 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 61 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 61 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 62 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 62 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 63 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 63 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 64 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 64 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 65 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 65 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 66 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 66 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 67 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 67 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 68 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 68 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 69 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 69 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 70 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 70 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 71 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 71 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 72 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 72 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 73 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 73 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 74 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 74 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 75 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 75 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 76 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 76 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 77 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 77 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 78 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 78 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 79 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 79 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 80 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 80 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 81 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 81 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 82 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 82 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 83 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 83 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 84 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 84 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 85 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 85 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 86 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 86 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 87 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 87 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 88 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 88 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 89 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 89 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 90 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 90 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 91 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 91 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 92 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 92 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 93 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 93 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 94 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 94 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 95 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 95 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 96 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 96 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 97 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 97 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 98 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 98 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 99 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 99 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 100 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 100 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 101 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 100 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 101 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: Fileref SVG_FILE assigned to ./spirale.svg.
+NOTE: DATA _null_
+
+NOTE: Writing to fileref svg_file (/tmp/work/r_366a13c5a77d47a0b7d2d0a27ad9df1b/spirale.svg)
+
+NOTE: There were 100 observations read from the data set WORK.NEW_SVG.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: Fileref SVG_FILE cleared.
+307
+308        /** \endcond */
+

@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_spirale_square",
+  "source_file": "makros/spirale_square.sas",
+  "source_blob_sha": "3d7f333fc684e0a4894ef91d6ed6063ccc131c28",
+  "source_commit": "e10ccc7f527051dc291e737b9154575b215b3804",
+  "notes": "Their SVG macros (macros_jsvg_create.sas) plus the script, run as written; only the /home/post9/JSVG/ output path was made relative."
+}

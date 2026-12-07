@@ -1,0 +1,317 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /**
+5          \file macros_jsvg_create.sas
+6          \brief Contains macros for creating svg files from the scratch.
+7          \details Contains macros for creating svg files from the scratch.
+8          \author Jörg Sahlmann
+9          \date 2022-08-22
+10         */
+11         /** \cond */
+12         options mprint;
+13
+14         /**
+15         */
+16         %macro svg_init(ds, wpx = 1000, hpx = 1000);
+17         	data &ds.;
+18         		length line $1024;
+19         	run;
+20
+21         	data &ds._temp;
+22         		length line $1024;
+23         		line=catt('<svg xmlns="http://www.w3.org/2000/svg" width="', &wpx., 'px" height="', &hpx.,'px">');
+24         		output;
+25         	run;
+26
+27         	data &ds.;
+28         		set &ds._temp;
+29         	run;
+30
+31         %mend svg_init;
+32
+33         /**
+34         */
+35         %macro svg_close(ds);
+36         	data &ds._temp;
+37         		length line $1024;
+38         		line="</svg>";
+39         		output;
+40         	run;
+41
+42         	data &ds.;
+43         		set &ds. &ds._temp;
+44         	run;
+45
+46         %mend svg_close;
+47
+48         /**
+49         */
+50         %macro svg_ellipse(ds, cx, cy, rx, ry, stroke="black", fill="white");
+51         	data &ds._temp;
+52         		length line $1024;
+53         		line='<ellipse';
+54         		line=catt(line, ' cx="', &cx., '"');
+55         		line=catt(line, ' cy="', &cy., '"');
+56         		line=catt(line, ' rx="', &rx., '"');
+57         		line=catt(line, ' ry="', &ry., '"');
+58         		line=catt(line, ' stroke="', &stroke., '"');
+59         		line=catt(line, ' fill="', &fill., '"');
+60         		line=catt(line, ' />');
+61         	run;
+62
+63         	data &ds.;
+64         		set &ds. &ds._temp;
+65         	run;
+66
+67         %mend svg_ellipse;
+68
+69         /**
+70         */
+71         %macro svg_line(ds, x1, y1, x2, y2, stroke="black", strokewidth=2);
+72         	data &ds._temp;
+73         		length line $1024;
+74         		line='<line';
+75         		line=catt(line, ' x1="', &x1., '"');
+76         		line=catt(line, ' x2="', &x2., '"');
+77         		line=catt(line, ' y1="', &y1., '"');
+78         		line=catt(line, ' y2="', &y2., '"');
+79         		line=catt(line, ' stroke="', &stroke., '"');
+80         		line=catt(line, ' stroke-width="', &strokewidth., '"');
+81         		line=catt(line, ' />');
+82         	run;
+83
+84         	data &ds.;
+85         		set &ds. &ds._temp;
+86         	run;
+87
+88         %mend svg_line;
+89
+90         /**
+91         */
+92         %macro svg_rect(ds, x, y, width, height, stroke="black", fill = "white");
+93         	data &ds._temp;
+94         		length line $1024;
+95         		line='<rect';
+96         		line=catt(line, ' x="', &x., '"');
+97         		line=catt(line, ' y="', &y., '"');
+98         		line=catt(line, ' width="', &width., '"');
+99         		line=catt(line, ' height="', &height., '"');
+100        		line=catt(line, ' stroke="', &stroke., '"');
+101        		line=catt(line, ' fill="', &fill., '"');
+102        		line=catt(line, ' />');
+103        	run;
+104
+105        	data &ds.;
+106        		set &ds. &ds._temp;
+107        	run;
+108
+109        %mend svg_line;
+110
+111        /**
+112        */
+113        %macro svg_copy(ds, dsadd);
+114        	data &ds._temp (keep = line);
+115        		length line $1024;
+116        		set &dsadd.;
+117        	run;
+118
+119        	data &ds.;
+120        		set &ds. &ds._temp;
+121        	run;
+122
+123        %mend svg_line;
+124
+125        /**
+126        */
+127        %macro svg_write(ds, svgfile);
+128        	filename svg_file "&svgfile.";
+129
+130        	data _null_;
+131        		set &ds.;
+132        		file svg_file;
+133        		put line;
+134        	run;
+135
+136        	filename svg_file clear;
+137        %mend svg_write;
+138
+139        %let ds1=new_svg;
+140        %let svgfile=./file.svg;
+141        %svg_init(&ds1.);
+WARNING: Extraneous text on %MEND statement ignored for macro definition SVG_RECT.
+WARNING: Extraneous text on %MEND statement ignored for macro definition SVG_COPY.
+MPRINT(SVG_INIT):   data new_svg;
+MPRINT(SVG_INIT):   length line $1024;
+MPRINT(SVG_INIT):   run;
+MPRINT(SVG_INIT):   data new_svg_temp;
+MPRINT(SVG_INIT):   length line $1024;
+MPRINT(SVG_INIT):   line=catt('<svg xmlns="http://www.w3.org/2000/svg" width="', 1000, 'px" height="', 1000,'px">');
+MPRINT(SVG_INIT):   output;
+MPRINT(SVG_INIT):   run;
+MPRINT(SVG_INIT):   data new_svg;
+MPRINT(SVG_INIT):   set new_svg_temp;
+MPRINT(SVG_INIT):   run;
+NOTE: DATA WORK.NEW_SVG
+
+NOTE: Variable line is uninitialized.
+
+NOTE: The data set WORK.NEW_SVG has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+142        %svg_rect(&ds1., 50, 50, 100, 100);
+MPRINT(SVG_RECT):   data new_svg_temp;
+MPRINT(SVG_RECT):   length line $1024;
+MPRINT(SVG_RECT):   line='<rect';
+MPRINT(SVG_RECT):   line=catt(line, ' x="', 50, '"');
+MPRINT(SVG_RECT):   line=catt(line, ' y="', 50, '"');
+MPRINT(SVG_RECT):   line=catt(line, ' width="', 100, '"');
+MPRINT(SVG_RECT):   line=catt(line, ' height="', 100, '"');
+MPRINT(SVG_RECT):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_RECT):   line=catt(line, ' fill="', "white", '"');
+MPRINT(SVG_RECT):   line=catt(line, ' />');
+MPRINT(SVG_RECT):   run;
+MPRINT(SVG_RECT):   data new_svg;
+MPRINT(SVG_RECT):   set new_svg new_svg_temp;
+MPRINT(SVG_RECT):   run;
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 2 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+143        %svg_line(&ds1., 50, 50, 150, 150);
+MPRINT(SVG_LINE):   data new_svg_temp;
+MPRINT(SVG_LINE):   length line $1024;
+MPRINT(SVG_LINE):   line='<line';
+MPRINT(SVG_LINE):   line=catt(line, ' x1="', 50, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' x2="', 150, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y1="', 50, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' y2="', 150, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_LINE):   line=catt(line, ' stroke-width="', 2, '"');
+MPRINT(SVG_LINE):   line=catt(line, ' />');
+MPRINT(SVG_LINE):   run;
+MPRINT(SVG_LINE):   data new_svg;
+MPRINT(SVG_LINE):   set new_svg new_svg_temp;
+MPRINT(SVG_LINE):   run;
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 2 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 3 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+144        %svg_ellipse(&ds1, 100, 100, 25, 25);
+MPRINT(SVG_ELLIPSE):   data new_svg_temp;
+MPRINT(SVG_ELLIPSE):   length line $1024;
+MPRINT(SVG_ELLIPSE):   line='<ellipse';
+MPRINT(SVG_ELLIPSE):   line=catt(line, ' cx="', 100, '"');
+MPRINT(SVG_ELLIPSE):   line=catt(line, ' cy="', 100, '"');
+MPRINT(SVG_ELLIPSE):   line=catt(line, ' rx="', 25, '"');
+MPRINT(SVG_ELLIPSE):   line=catt(line, ' ry="', 25, '"');
+MPRINT(SVG_ELLIPSE):   line=catt(line, ' stroke="', "black", '"');
+MPRINT(SVG_ELLIPSE):   line=catt(line, ' fill="', "white", '"');
+MPRINT(SVG_ELLIPSE):   line=catt(line, ' />');
+MPRINT(SVG_ELLIPSE):   run;
+MPRINT(SVG_ELLIPSE):   data new_svg;
+MPRINT(SVG_ELLIPSE):   set new_svg new_svg_temp;
+MPRINT(SVG_ELLIPSE):   run;
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 3 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 4 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+145        %svg_close(&ds1.);
+MPRINT(SVG_CLOSE):   data new_svg_temp;
+MPRINT(SVG_CLOSE):   length line $1024;
+MPRINT(SVG_CLOSE):   line="</svg>";
+MPRINT(SVG_CLOSE):   output;
+MPRINT(SVG_CLOSE):   run;
+MPRINT(SVG_CLOSE):   data new_svg;
+MPRINT(SVG_CLOSE):   set new_svg new_svg_temp;
+MPRINT(SVG_CLOSE):   run;
+NOTE: DATA WORK.NEW_SVG_TEMP
+
+
+NOTE: The data set WORK.NEW_SVG_TEMP has 1 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.NEW_SVG
+
+
+NOTE: There were 4 observations read from the data set WORK.NEW_SVG.
+NOTE: There were 1 observations read from the data set WORK.NEW_SVG_TEMP.
+NOTE: The data set WORK.NEW_SVG has 5 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+146        %svg_write(&ds1., &svgfile.);
+MPRINT(SVG_WRITE):   filename svg_file "./file.svg";
+MPRINT(SVG_WRITE):   data _null_;
+MPRINT(SVG_WRITE):   set new_svg;
+MPRINT(SVG_WRITE):   file svg_file;
+MPRINT(SVG_WRITE):   put line;
+MPRINT(SVG_WRITE):   run;
+MPRINT(SVG_WRITE):   filename svg_file clear;
+NOTE: Fileref SVG_FILE assigned to ./file.svg.
+NOTE: DATA _null_
+
+NOTE: Writing to fileref svg_file (/tmp/work/r_cb51df7005c44ddbaa7a75e4ee82197e/file.svg)
+
+NOTE: There were 5 observations read from the data set WORK.NEW_SVG.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: Fileref SVG_FILE cleared.
+147
+148        /** \endcond */
+

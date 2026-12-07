@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_svg_create",
+  "source_file": "makros/macros_jsvg_create.sas",
+  "source_blob_sha": "dcb7aacab81d73b6fe3e62b877ea3d4b5bc35f88",
+  "source_commit": "e10ccc7f527051dc291e737b9154575b215b3804",
+  "notes": "Their SVG macros (macros_jsvg_create.sas) plus the script, run as written; only the /home/post9/JSVG/ output path was made relative."
+}
