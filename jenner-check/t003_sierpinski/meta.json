@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_sierpinski",
+  "source_file": "makros/sierpinski.sas",
+  "source_blob_sha": "b2ceb0fb95c8c93f897f8421a12534c9be096573",
+  "source_commit": "e10ccc7f527051dc291e737b9154575b215b3804",
+  "notes": "Their SVG macros (macros_jsvg_create.sas) plus the script, run as written; only the /home/post9/JSVG/ output path was made relative."
+}
